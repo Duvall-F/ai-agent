@@ -3,12 +3,13 @@ import os
 def get_files_info(working_directory: str, directory: str = ".") -> str:
     try:
         # Get an absolute path from a relative path
+        # Example, "calculator" = "/home/tray2/workspace/duvall-f/bootdotdev-projects/ai-agent/calculator"
         working_dir_abs = os.path.abspath(working_directory)
 
         # Joins two paths together safely (handles slashes) then normalizes a path (handles stuff like ...)
         target_dir = os.path.normpath(os.path.join(working_dir_abs, directory))
 
-        # finds the longest sub-path shared by tow paths
+        # finds the longest sub-path shared by two paths
         valid_target_dir = os.path.commonpath([working_dir_abs, target_dir]) == working_dir_abs # Outcome will be True or False
 
         if valid_target_dir is False:
@@ -28,4 +29,4 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
         return ("\n".join(files_info))
 
     except Exception as e:
-        return f"Error: {e}"
+        return f"Error: listing files: {e}"

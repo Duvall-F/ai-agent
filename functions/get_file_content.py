@@ -4,6 +4,7 @@ from config import MAX_CHARS
 def get_file_content(working_directory: str, file_path: str) -> str:
     try:
         # Get an absolute path from a relative path
+        # Example, "calculator" = "/home/tray2/workspace/duvall-f/bootdotdev-projects/ai-agent/calculator"
         working_dir_abs = os.path.abspath(working_directory)
 
         # Joins two paths together safely (handles slashes) then normalizes a path (handles stuff like ...)
@@ -25,4 +26,4 @@ def get_file_content(working_directory: str, file_path: str) -> str:
         return file_content_string
     
     except Exception as e:
-        return f"Error: {e}"
+        return f'Error: reading file "{file_path}": {e}'
