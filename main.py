@@ -31,34 +31,42 @@ def main() -> None:
         {"role": "user", "content": args.user_prompt}
     ]
 
-    response = client.chat.completions.create(
-        model="openrouter/free",
-        messages=messages,
-        tools=available_functions,
-        #temperature=0 # uncomment if LLM responses are not consistent
-    )
-    message = response.choices[0].message # stores the LLM message inside a variable
+    for x in range(20):
+        print(f"Current iteration of the loop - {x}")
+        response = client.chat.completions.create(
+            model="openrouter/free",
+            messages=messages,
+            tools=available_functions,
+            #temperature=0 # uncomment if LLM responses are not consistent
+        )
+        message = response.choices[0].message # stores the LLM message inside a variable
+        messages.append(message)
 
-    if response.usage is None:
-        raise RuntimeError("Failed API Request lad")
+        if response.usage is None:
+            raise RuntimeError("Failed API Request lad")
 
-    if args.verbose:
-        print(f"User prompt: {args.user_prompt}")
-        print(f"Prompt tokens: {response.usage.prompt_tokens}")
-        print(f"Response tokens: {response.usage.completion_tokens}\n")
-    
-    if not message.tool_calls:
-        print("Response:")
-        print(message.content)
-        return
-    
-    for tool_call in message.tool_calls:
-        function_args = json.loads(tool_call.function.arguments or "{}")
-        result_message = call_function(tool_call, function_args)
-        if not result_message["content"]:
-            raise Exception("Content is empty")
         if args.verbose:
-            print(f"-> {result_message['content']}")
+            print(f"User prompt: {args.user_prompt}")
+            print(f"Prompt tokens: {response.usage.prompt_tokens}")
+            print(f"Response tokens: {response.usage.completion_tokens}\n")
+        
+        if not message.tool_calls: # loop ends here since the model doesn't request any more tool calls
+            print("Response:")
+            print(message.content)
+            return
+        
+        for tool_call in message.tool_calls:
+            function_args = json.loads(tool_call.function.arguments or "{}")
+            result_message = call_function(tool_call, function_args)
+            messages.append(result_message)
+            if not result_message["content"]:
+                raise Exception("Content is empty")
+            if args.verbose:
+                print(f"-> {result_message['content']}")
+        
+        if x == 20:
+            print("Maximum number of iterations have been reached, the credits are too expensive")
+            sys.exit(1)
 
 
 if __name__ == "__main__":
